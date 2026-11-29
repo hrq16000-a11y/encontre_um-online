@@ -38,5 +38,8 @@ jobs:
       - name: Internal link gate
         run: node scripts/check-internal-links.mjs
 
+      - name: Social metadata gate
+        run: node --experimental-strip-types scripts/check-social-metadata.mjs
+
       - name: Build
         run: pnpm build
