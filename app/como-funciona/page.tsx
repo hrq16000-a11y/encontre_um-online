@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageSocialMetadata } from "@/lib/social-image";
 import Link from "next/link";
 import { ArrowRight, Search, MapPin, MessageCircle, Building2 } from "lucide-react";
 import { Header } from "@/components/header";
@@ -6,12 +6,11 @@ import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-export const metadata: Metadata = {
-  title: "Como funciona",
-  description:
-    "Entenda como buscar serviços e negócios, registrar uma procura e cadastrar sua atividade no Encontre Um.",
-  alternates: { canonical: "/como-funciona" },
-};
+export const metadata = publicPageSocialMetadata(
+  "/como-funciona",
+  "Como funciona",
+  "Entenda como buscar serviços e negócios, registrar uma procura e cadastrar sua atividade no Encontre Um.",
+);
 
 const steps = [
   {

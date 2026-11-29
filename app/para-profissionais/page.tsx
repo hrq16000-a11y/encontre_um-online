@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageSocialMetadata } from "@/lib/social-image";
 import Link from "next/link";
 import { CheckCircle2, BarChart3, Search, MessageCircle, ArrowRight } from "lucide-react";
 import { Header } from "@/components/header";
@@ -6,12 +6,11 @@ import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-export const metadata: Metadata = {
-  title: "Para profissionais e negócios",
-  description:
-    "Cadastre seu negócio ou atividade no Encontre Um e prepare um perfil para ser encontrado quando houver procura na sua região.",
-  alternates: { canonical: "/para-profissionais" },
-};
+export const metadata = publicPageSocialMetadata(
+  "/para-profissionais",
+  "Para profissionais e negócios",
+  "Cadastre seu negócio ou atividade no Encontre Um e prepare um perfil para ser encontrado quando houver procura na sua região.",
+);
 
 const benefits = [
   {

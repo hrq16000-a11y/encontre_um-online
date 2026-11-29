@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 /** Public brand fallback; never point to a temporary preview deploy. */
 export const DEFAULT_SOCIAL_IMAGE = {
   url: "https://www.encontreum.online/social-preview.png",
@@ -18,4 +20,35 @@ export function listingSocialImage(cover: unknown, title: string) {
     // A missing or malformed public cover uses the branded fallback.
   }
   return DEFAULT_SOCIAL_IMAGE;
+}
+
+/** Contextual metadata for stable public pages; never use user input or private data. */
+export function publicPageSocialMetadata(
+  path: "/como-funciona" | "/para-profissionais",
+  title: string,
+  description: string,
+): Metadata {
+  const canonical = new URL(path, DEFAULT_SOCIAL_IMAGE.url).href;
+  const socialTitle = `${title} | Encontre Um`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: socialTitle,
+      description,
+      type: "website",
+      locale: "pt_BR",
+      url: canonical,
+      siteName: "Encontre Um",
+      images: [DEFAULT_SOCIAL_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description,
+      images: [{ url: DEFAULT_SOCIAL_IMAGE.url, alt: DEFAULT_SOCIAL_IMAGE.alt }],
+    },
+  };
 }
