@@ -29,3 +29,22 @@ for (const [path, title] of [
   assert.equal(metadata.twitter.images[0].url, DEFAULT_SOCIAL_IMAGE.url);
   console.log("PASS " + path + " — canonical, OG, Twitter, imagem própria");
 }
+
+// R23.2: the not-found convention resolves its own metadata, not the page's
+// generateMetadata alone. Both paths must use the same explicit reset.
+const { unavailableListingMetadata } = await import("../lib/social-image.ts");
+assert.deepEqual(unavailableListingMetadata.title, {
+  absolute: "Empresa não encontrada | Encontre Um",
+});
+assert.match(unavailableListingMetadata.description, /link pode estar incorreto/u);
+assert.deepEqual(unavailableListingMetadata.robots, { index: false, follow: true });
+assert.equal(unavailableListingMetadata.alternates.canonical, null);
+assert.equal(unavailableListingMetadata.openGraph, null);
+assert.equal(unavailableListingMetadata.twitter, null);
+const notFoundSource = readFileSync(new URL("../app/[slug]/not-found.tsx", import.meta.url), "utf8");
+assert.match(notFoundSource, /export const metadata = \{ \.\.\.unavailableListingMetadata, robots: null \};/);
+const listingPage = readFileSync(new URL("../app/[slug]/page.tsx", import.meta.url), "utf8");
+assert.match(listingPage, /if \(!listing\) \{\s*return unavailableListingMetadata;/);
+assert.match(listingPage, /if \(error \|\| !listing\) \{\s*notFound\(\);/);
+assert.match(listingPage, /alternates:\s*\{\s*canonical,\s*\}/);
+console.log("PASS R23.2 — metadata do 404 sem canonical/OG/Twitter herdados");
