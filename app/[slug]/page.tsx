@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BusinessDetailPage } from "@/components/business-detail-page";
 import { listingSocialImage } from "@/lib/social-image";
+import { publicListingJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
 // Reserved slugs that should not be treated as business pages
 const RESERVED_SLUGS = [
@@ -80,47 +81,6 @@ export async function generateMetadata({
   };
 }
 
-// Generate JSON-LD structured data for LocalBusiness
-function generateJsonLd(listing: {
-  title: string;
-  description?: string | null;
-  phone_whatsapp?: string | null;
-  phone_primary?: string | null;
-  address?: string | null;
-  address_full?: string | null;
-  city?: string | null;
-  state?: string | null;
-  postal_code?: string | null;
-  logo_url?: string | null;
-  cover_image_url?: string | null;
-  business_hours?: Record<string, { open: string; close: string }> | null;
-  slug: string;
-  category?: { name: string } | null;
-}) {
-  const phone = listing.phone_whatsapp || listing.phone_primary;
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: listing.title,
-    description: listing.description || undefined,
-    image: listing.cover_image_url || listing.logo_url || undefined,
-    logo: listing.logo_url || undefined,
-    telephone: phone ? `+55${phone.replace(/\D/g, "")}` : undefined,
-    address: listing.address_full || listing.address
-      ? {
-          "@type": "PostalAddress",
-          streetAddress: listing.address_full || listing.address,
-          addressLocality: listing.city,
-          addressRegion: listing.state,
-          postalCode: listing.postal_code,
-          addressCountry: "BR",
-        }
-      : undefined,
-    url: `https://www.encontreum.online/${listing.slug}`,
-  };
-}
-
 export default async function BusinessPage({ params }: BusinessPageProps) {
   const { slug } = await params;
 
@@ -159,13 +119,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     event_type: "view",
   });
 
-  const jsonLd = generateJsonLd(listing);
+  const jsonLd = publicListingJsonLd(listing);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <BusinessDetailPage listing={listing} reviews={reviews || []} />
     </>
