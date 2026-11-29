@@ -8,6 +8,16 @@ export const DEFAULT_SOCIAL_IMAGE = {
   alt: "Encontre Um — serviços, profissionais e negócios na sua região",
 };
 
+/** Non-indexable error metadata; never inherit the Home canonical or social cards. */
+export const unavailableListingMetadata: Metadata = {
+  title: { absolute: "Empresa não encontrada | Encontre Um" },
+  description: "Esta empresa ainda não está cadastrada no Encontre Um, ou o link pode estar incorreto.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+  openGraph: null,
+  twitter: null,
+};
+
 /** Reuse the listing's existing public cover when it is a valid HTTPS URL. */
 export function listingSocialImage(cover: unknown, title: string) {
   if (typeof cover !== "string" || !cover.trim()) return DEFAULT_SOCIAL_IMAGE;

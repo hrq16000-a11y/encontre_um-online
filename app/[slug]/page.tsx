@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BusinessDetailPage } from "@/components/business-detail-page";
-import { listingSocialImage } from "@/lib/social-image";
+import { listingSocialImage, unavailableListingMetadata } from "@/lib/social-image";
 import { publicListingJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
 // Reserved slugs that should not be treated as business pages
@@ -29,7 +29,7 @@ export async function generateMetadata({
 
   // Skip reserved routes
   if (RESERVED_SLUGS.includes(slug)) {
-    return {};
+    return unavailableListingMetadata;
   }
 
   const supabase = await createClient();
@@ -42,10 +42,7 @@ export async function generateMetadata({
     .single();
 
   if (!listing) {
-    return {
-      title: "Empresa não encontrada | Encontre Um",
-      description: "Esta empresa ainda não está cadastrada no Encontre Um.",
-    };
+    return unavailableListingMetadata;
   }
 
   const title = listing.seo_title || `${listing.title} | Encontre Um`;

@@ -1,8 +1,12 @@
+import { unavailableListingMetadata } from "@/lib/social-image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Search, Building2, ArrowRight } from "lucide-react";
+
+// Next's notFound() already emits noindex. Suppress a redundant robots tag.
+export const metadata = { ...unavailableListingMetadata, robots: null };
 
 export default function NotFound() {
   return (
