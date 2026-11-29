@@ -1,3 +1,4 @@
+import { PublicBreadcrumb } from "@/components/public-breadcrumb";
 import { publicPageSocialMetadata } from "@/lib/social-image";
 import Link from "next/link";
 import { CheckCircle2, BarChart3, Search, MessageCircle, ArrowRight } from "lucide-react";
@@ -35,6 +36,7 @@ export default function ForProfessionalsPage() {
     <>
       <Header />
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-28">
+        <PublicBreadcrumb name="Para profissionais e negócios" canonical="https://www.encontreum.online/para-profissionais" />
         <div className="mx-auto max-w-3xl">
           <p className="font-medium text-primary">Para quem presta serviço ou vende localmente</p>
           <h1 className="mt-3 text-balance text-4xl font-bold tracking-tight sm:text-5xl">

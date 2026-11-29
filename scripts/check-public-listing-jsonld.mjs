@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { publicListingJsonLd, serializeJsonLd } from "../lib/json-ld.ts";
+import { publicListingJsonLd, publicBreadcrumbJsonLd, serializeJsonLd } from "../lib/json-ld.ts";
 
 const listing = {
   title: "Fixture de teste — não é cadastro",
@@ -54,3 +54,48 @@ assert.ok(route.includes('dangerouslySetInnerHTML={{ __html: serializeJsonLd(jso
 assert.ok(route.indexOf("if (error || !listing)") < route.indexOf("const jsonLd = publicListingJsonLd(listing)"));
 assert.ok(route.includes('.eq("status", "active")'));
 console.log("PASS R22 — JSON-LD LocalBusiness: canonical, public fields, script escaping, telephone, images and active-only route");
+
+
+const breadcrumb = publicBreadcrumbJsonLd(listing.title, json.url);
+assert.deepEqual(breadcrumb, {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Início", item: "https://www.encontreum.online/" },
+    { "@type": "ListItem", position: 2, name: listing.title, item: json.url },
+  ],
+});
+assert.equal(JSON.parse(serializeJsonLd(publicBreadcrumbJsonLd(listing.description, json.url))).itemListElement[1].name, listing.description);
+assert.equal(serializeJsonLd(publicBreadcrumbJsonLd(listing.description, json.url)).includes("<"), false);
+for (const invalid of [
+  "https://example.invalid/fixture",
+  "https://www.encontreum.online/",
+  "https://www.encontreum.online/fixture?private=1",
+  "https://www.encontreum.online/fixture#private",
+  "https://fixture@www.encontreum.online/fixture",
+  "https://www.encontreum.online/cidade/fixture",
+  "https://www.encontreum.online/fixture/",
+]) assert.equal(publicBreadcrumbJsonLd(listing.title, invalid), null, invalid);
+assert.equal(publicBreadcrumbJsonLd(" ", json.url), null);
+
+const component = readFileSync(new URL("../components/public-breadcrumb.tsx", import.meta.url), "utf8");
+assert.ok(component.includes('publicBreadcrumbJsonLd(name, canonical)'));
+assert.ok(component.includes('serializeJsonLd(schema)'));
+assert.ok(component.includes('{home.name}'));
+assert.ok(component.includes('{current.name}'));
+assert.ok(component.includes('aria-current="page"'));
+assert.ok(component.includes('href="/"'));
+assert.ok(route.indexOf("if (error || !listing)") < route.indexOf("<PublicBreadcrumb"));
+assert.ok(route.includes('name={listing.title} canonical={jsonLd.url}'));
+assert.ok(!readFileSync(new URL("../app/[slug]/not-found.tsx", import.meta.url), "utf8").includes("PublicBreadcrumb"));
+const detail = readFileSync(new URL("../components/business-detail-page.tsx", import.meta.url), "utf8");
+assert.ok(detail.includes("{breadcrumbs}"));
+for (const [path, name] of [
+  ["como-funciona", "Como funciona"],
+  ["para-profissionais", "Para profissionais e negócios"],
+]) {
+  const source = readFileSync(new URL("../app/" + path + "/page.tsx", import.meta.url), "utf8");
+  assert.ok(source.includes(`<PublicBreadcrumb name="${name}" canonical="https://www.encontreum.online/${path}"`));
+  assert.ok(source.includes(`"/${path}",\n  "${name}"`));
+}
+console.log("PASS R22.3 — BreadcrumbList: canonical, posições sequenciais, navegação visível, páginas ativas e escape");

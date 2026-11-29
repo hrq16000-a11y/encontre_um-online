@@ -1,3 +1,4 @@
+import { PublicBreadcrumb } from "@/components/public-breadcrumb";
 import { publicPageSocialMetadata } from "@/lib/social-image";
 import Link from "next/link";
 import { ArrowRight, Search, MapPin, MessageCircle, Building2 } from "lucide-react";
@@ -35,6 +36,7 @@ export default function HowItWorksPage() {
     <>
       <Header />
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-28">
+        <PublicBreadcrumb name="Como funciona" canonical="https://www.encontreum.online/como-funciona" />
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
             Encontrar primeiro. Cadastrar oferta onde existe procura.

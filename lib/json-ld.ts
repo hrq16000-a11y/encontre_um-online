@@ -67,3 +67,28 @@ export function publicListingJsonLd(listing: PublicListing) {
 export function serializeJsonLd(value: object) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
+
+/** A real root → public page hierarchy. Never invent category/city routes. */
+export function publicBreadcrumbJsonLd(name: string, canonical: string) {
+  if (!name.trim()) return null;
+  try {
+    const url = new URL(canonical);
+    if (
+      url.origin !== BASE_URL ||
+      url.username || url.password || url.search || url.hash ||
+      url.href !== canonical ||
+      !/^\/[a-z0-9-]+$/.test(url.pathname)
+    ) return null;
+
+    return {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Início", item: BASE_URL + "/" },
+        { "@type": "ListItem", position: 2, name, item: url.href },
+      ],
+    };
+  } catch {
+    return null;
+  }
+}

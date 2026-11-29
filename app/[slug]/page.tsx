@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BusinessDetailPage } from "@/components/business-detail-page";
+import { PublicBreadcrumb } from "@/components/public-breadcrumb";
 import { listingSocialImage, unavailableListingMetadata } from "@/lib/social-image";
 import { publicListingJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
@@ -124,7 +125,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <BusinessDetailPage listing={listing} reviews={reviews || []} />
+      <BusinessDetailPage listing={listing} reviews={reviews || []} breadcrumbs={<PublicBreadcrumb name={listing.title} canonical={jsonLd.url} />} />
     </>
   );
 }
