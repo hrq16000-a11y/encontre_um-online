@@ -41,5 +41,8 @@ jobs:
       - name: Social metadata gate
         run: node --experimental-strip-types scripts/check-social-metadata.mjs
 
+      - name: Public listing JSON-LD gate
+        run: node --experimental-strip-types scripts/check-public-listing-jsonld.mjs
+
       - name: Build
         run: pnpm build
