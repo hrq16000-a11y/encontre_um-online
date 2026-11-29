@@ -44,5 +44,8 @@ jobs:
       - name: Public listing JSON-LD gate
         run: node --experimental-strip-types scripts/check-public-listing-jsonld.mjs
 
+      - name: Public sitemap gate
+        run: node --experimental-strip-types scripts/check-public-sitemap.mjs
+
       - name: Build
         run: pnpm build
