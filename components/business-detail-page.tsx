@@ -68,6 +68,7 @@ interface Review {
 interface BusinessDetailPageProps {
   listing: Listing;
   reviews: Review[];
+  breadcrumbs: React.ReactNode;
 }
 
 const dayNames: Record<string, string> = {
@@ -80,7 +81,7 @@ const dayNames: Record<string, string> = {
   sunday: "Domingo",
 };
 
-export function BusinessDetailPage({ listing, reviews }: BusinessDetailPageProps) {
+export function BusinessDetailPage({ listing, reviews, breadcrumbs }: BusinessDetailPageProps) {
   const [isSharing, setIsSharing] = useState(false);
   const whatsappNumber = listing.phone_whatsapp;
   const phoneNumber = listing.phone_primary;
@@ -248,6 +249,8 @@ export function BusinessDetailPage({ listing, reviews }: BusinessDetailPageProps
               <Share2 className="h-4 w-4" />
             </Button>
           </div>
+
+          {breadcrumbs}
 
           {/* Main Content */}
           <div className="grid gap-6 pb-12 lg:grid-cols-3">
