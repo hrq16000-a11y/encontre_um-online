@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,35 @@ export function HeroSection() {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
   const router = useRouter();
+
+  useEffect(() => {
+    const home = document.querySelector<HTMLElement>('main[data-home-motion="home"]');
+    if (
+      !home ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) return;
+
+    const targets = Array.from(home.querySelectorAll<HTMLElement>("[data-home-reveal]"));
+    if (!targets.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+
+    targets.forEach((target) => observer.observe(target));
+    home.classList.add("home-motion-ready");
+
+    return () => {
+      observer.disconnect();
+      home.classList.remove("home-motion-ready");
+    };
+  }, []);
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -26,7 +55,7 @@ export function HeroSection() {
     <section aria-labelledby="home-search-title" className="relative isolate border-b border-border bg-secondary/50 px-4 py-8 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_0%,color-mix(in_oklch,var(--primary)_9%,transparent),transparent_60%)]" />
       <div className="mx-auto grid max-w-6xl items-center gap-6 sm:gap-9 lg:grid-cols-[1.04fr_1fr] lg:gap-16">
-        <div className="min-w-0">
+        <div className="min-w-0 home-hero-copy">
           <div className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[.15em] text-primary uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-primary" />
             Encontre Um · Busca local
@@ -45,7 +74,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="relative min-w-0 rounded-[1.75rem] border border-border bg-card p-4 shadow-[0_18px_60px_-35px_rgba(10,42,86,0.32)] sm:p-8">
+        <div className="relative min-w-0 home-search-card rounded-[1.75rem] border border-border bg-card p-4 shadow-[0_18px_60px_-35px_rgba(10,42,86,0.32)] sm:p-8">
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-primary">Busca personalizada</p>

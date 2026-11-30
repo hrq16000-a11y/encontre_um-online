@@ -26,12 +26,12 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
       <Header />
-      <main className="pt-16">
+      <main className="pt-16" data-home-motion="home">
         <HeroSection />
-        <CategoriesSection />
-        <CitiesSection />
-        <HowItWorksSection />
-        <BusinessCTASection />
+        <div data-home-reveal><CategoriesSection /></div>
+        <div data-home-reveal><CitiesSection /></div>
+        <div data-home-reveal><HowItWorksSection /></div>
+        <div data-home-reveal><BusinessCTASection /></div>
       </main>
       <Footer />
     </>
