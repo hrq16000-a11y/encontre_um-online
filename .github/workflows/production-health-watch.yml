@@ -65,7 +65,9 @@ jobs:
           REPORT: ${{ steps.check.outputs.report }}
         shell: bash
         run: |
-          existing="$(gh issue list             --repo "$GH_REPO"             --state open             --search ""$INCIDENT_TITLE" in:title"             --json number             --jq '.[0].number // empty')"
+          existing="$(gh issue list --repo "$GH_REPO" --state open \
+            --search "\"${INCIDENT_TITLE}\" in:title" --limit 100 --json number,title \
+            | jq -r --arg title "$INCIDENT_TITLE" '[.[] | select(.title == $title)][0].number // empty')"
 
           if [ -z "$existing" ]; then
             gh issue create               --repo "$GH_REPO"               --title "$INCIDENT_TITLE"               --body "$(printf 'Monitor automático detectou falha em produção.\n\n%s\n\nWorkflow: %s/actions/runs/%s' "$REPORT" "$GITHUB_SERVER_URL/$GH_REPO" "$GITHUB_RUN_ID")"
@@ -77,9 +79,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          existing="$(gh issue list             --repo "$GH_REPO"             --state open             --search ""$INCIDENT_TITLE" in:title"             --json number             --jq '.[0].number // empty')"
+          existing="$(gh issue list --repo "$GH_REPO" --state open \
+            --search "\"${INCIDENT_TITLE}\" in:title" --limit 100 --json number,title \
+            | jq -r --arg title "$INCIDENT_TITLE" '[.[] | select(.title == $title)][0].number // empty')"
 
           if [ -n "$existing" ]; then
             gh issue comment "$existing"               --repo "$GH_REPO"               --body "Monitor automático confirmou recuperação dos endpoints de produção."
             gh issue close "$existing"               --repo "$GH_REPO"               --reason completed
           fi
+
+      - name: Preserve unhealthy status
+        if: steps.check.outputs.failed == '1'
+        run: exit 1
