@@ -129,3 +129,41 @@
     @apply bg-background text-foreground;
   }
 }
+
+
+/* R1 · Encontre Um — motion editorial leve, com conteúdo sempre disponível. */
+@keyframes home-hero-rise {
+  from { transform: translateY(12px); }
+  to { transform: translateY(0); }
+}
+
+.home-hero-copy {
+  animation: home-hero-rise 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.home-search-card {
+  animation: home-hero-rise 500ms cubic-bezier(0.23, 1, 0.32, 1) 60ms both;
+}
+
+/* Scroll motion: só desloca; não usa opacity:0 nem oculta CTA/conteúdo. */
+main[data-home-motion="home"].home-motion-ready [data-home-reveal] {
+  transform: translateY(12px);
+  transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+main[data-home-motion="home"].home-motion-ready [data-home-reveal].is-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-copy,
+  .home-search-card {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  main[data-home-motion="home"].home-motion-ready [data-home-reveal] {
+    transform: none !important;
+    transition: none !important;
+  }
+}
